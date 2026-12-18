@@ -1,0 +1,11 @@
+{
+  "name": "rovers-plus-ai-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ROVERs PLUS AI — Demo web app (ข้อมูลจำลอง)",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --experimental-sqlite --disable-warning=ExperimentalWarning server/server.js"
+  }
+}

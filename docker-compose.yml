@@ -1,0 +1,14 @@
+services:
+  rovers-demo:
+    build: .
+    image: rovers-plus-ai-demo:1.0
+    container_name: rovers-plus-ai-demo
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-8080}:8080"
+    env_file:
+      - .env
+    volumes:
+      - rovers-data:/data
+volumes:
+  rovers-data:
