@@ -607,11 +607,6 @@
         await bump();
         return { ok: true };
       },
-      async authLog({ user, event, detail }) {
-        await audit(String(user || '-').slice(0, 80), String(event || '').slice(0, 120), String(detail || '').slice(0, 80));
-        await bump();
-        return { ok: true };
-      },
       async markRead({ to }) {
         const notes = await store.all('notes');
         await Promise.all(notes.filter((n) => n.to === to && !n.read).map((n) => store.put('notes', Object.assign({}, n, { read: true }))));

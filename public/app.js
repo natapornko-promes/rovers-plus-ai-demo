@@ -144,7 +144,7 @@
     else who = '<span>' + (role === 'exec' ? 'ผู้บริหาร · กรมการค้าต่างประเทศ' : role === 'admin' ? 'ผู้ดูแลระบบ' : '') + '</span>';
     return '<header class="top"><div class="brand"><span class="logo">R</span>ROVERs PLUS <span style="color:var(--blue)">AI</span><span class="pill t-gray" style="margin-left:4px">Demo</span></div><nav class="roles" aria-label="เมนูตามบทบาท">' +
       ROLES.map(([k, l, items]) => '<div class="role' + (k === role ? ' on' : '') + '"><b>' + l + '</b>' + items.map(([h, t]) => '<a href="#/' + h + '"' + (h === path || (h === 'off/queue' && path.startsWith('off/review')) ? ' class="cur" aria-current="page"' : '') + '>' + t + '</a>').join('') + '</div>').join('') +
-      '</nav><div class="who"><span class="live" title="ข้อมูลอัปเดตอัตโนมัติ"><i></i>ข้อมูลสด</span>' + who + (S.auth ? '<span class="userchip" title="' + esc(S.auth.u + ' · ยืนยันตัวตนด้วย ' + (METHODS[S.auth.method] || 'อุปกรณ์ที่จดจำไว้')) + '"><span class="av">' + esc(S.auth.name.replace(/^จท\. /, '').slice(0, 1)) + '</span><span class="un">' + esc(S.auth.name) + '<span class="xs muted">' + ROLE_TH[S.auth.role] + ' · 2FA ✓</span></span><button class="link" data-a="logout">ออกจากระบบ</button></span>' : '') + (aud ? '<button class="bell" data-a="bell" aria-label="การแจ้งเตือน ' + unread + ' รายการใหม่">🔔' + (unread ? '<span class="n">' + unread + '</span>' : '') + '</button>' : '') + '</div>' +
+      '</nav><div class="who"><span class="live" title="ข้อมูลอัปเดตอัตโนมัติ"><i></i>ข้อมูลสด</span>' + who + (aud ? '<button class="bell" data-a="bell" aria-label="การแจ้งเตือน ' + unread + ' รายการใหม่">🔔' + (unread ? '<span class="n">' + unread + '</span>' : '') + '</button>' : '') + '</div>' +
       (S.notifOpen && aud ? '<div class="notif" role="dialog" aria-label="การแจ้งเตือน"><div style="display:flex;align-items:center;padding:6px 10px"><h3>การแจ้งเตือน</h3><button class="link" style="margin-left:auto" data-a="bell">ปิด</button></div>' + (notes.length ? notes.slice(0, 30).map((n) => '<button class="it' + (n.read ? '' : ' unread') + '" data-a="note" data-link="' + esc(n.link || '') + '"><div>' + esc(n.text) + '</div><div class="xs muted">' + fmtDT(n.at) + '</div></button>').join('') : '<div class="empty">ยังไม่มีการแจ้งเตือน</div>') + '</div>' : '') +
       '</header>';
   }
@@ -579,7 +579,6 @@
       '<div class="card"><div class="cardhead"><h2>กฎรายสินค้า (PSR)</h2><span class="small muted">ใช้แทนกฎทั่วไปของความตกลงสำหรับพิกัดนั้น</span></div><div class="tw"><table class="t"><thead><tr><th scope="col">ความตกลง</th><th scope="col">พิกัด 4 หลัก</th><th scope="col">กฎ</th><th scope="col">หมายเหตุ</th><th scope="col"></th></tr></thead><tbody>' + S.st.psr.map((p) => '<tr><td>' + esc(p.fta) + '</td><td class="mono">' + esc(p.heading) + '</td><td class="small">' + esc(C.ruleText(p)) + '</td><td class="small">' + esc(p.note) + '</td><td><button class="link" data-a="delpsr" data-id="' + esc(p.id) + '">ลบ</button></td></tr>').join('') + '</tbody></table></div>' +
       '<div class="grid g3" style="margin-top:12px"><label class="f">ความตกลง<select class="inp" data-m="adm.np.fta">' + S.st.ftas.map((f) => '<option' + (A.np.fta === f.code ? ' selected' : '') + '>' + esc(f.code) + '</option>').join('') + '</select></label><label class="f">พิกัด 4 หลัก<input class="inp" data-m="adm.np.heading" value="' + esc(A.np.heading) + '" placeholder="8415"></label><label class="f">RVC (%)<input class="inp" data-m="adm.np.rvc" value="' + esc(A.np.rvc) + '"></label><label class="f">การเปลี่ยนพิกัด<select class="inp" data-m="adm.np.change"><option value="">—</option>' + ['CTH', 'CTSH', 'CC'].map((x) => '<option' + (A.np.change === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label><label class="f">เงื่อนไข<select class="inp" data-m="adm.np.op">' + Object.keys(ops).map((x) => '<option value="' + x + '"' + (A.np.op === x ? ' selected' : '') + '>' + ops[x] + '</option>').join('') + '</select></label><label class="f">หมายเหตุ<input class="inp" data-m="adm.np.note" value="' + esc(A.np.note) + '"></label></div><div style="text-align:right;margin-top:12px"><button class="btn pri" data-a="savepsr">บันทึกกฎ</button></div></div>' +
       '</div><div class="col side"><div class="card"><h2 style="margin-bottom:10px">Audit Log</h2>' + S.st.audit.slice(0, 30).map((x) => '<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:13px"><b style="font-weight:600;color:' + (x.actor === 'AI Guardrail' ? 'var(--r-fg)' : 'var(--head)') + '">' + esc(x.actor) + '</b> ' + esc(x.action) + ' <span class="mono muted">' + esc(x.target) + '</span><div class="xs muted">' + fmtDT(x.at) + '</div></div>').join('') + '</div>' +
-      '<div class="card"><h2 style="margin-bottom:10px">นโยบายยืนยันตัวตน</h2><div style="display:flex;flex-direction:column;gap:8px">' + kv('การยืนยันตัวตน 2 ชั้น', 'บังคับทุกบัญชี') + kv('วิธีที่รองรับ', 'SMS OTP · อีเมล OTP · แอปยืนยันตัวตน (TOTP)') + kv('ผู้ดูแลระบบ', 'ต้องใช้แอปยืนยันตัวตนเท่านั้น') + kv('อายุรหัส OTP', '5 นาที · ขอใหม่ได้ทุก 60 วินาที') + kv('ป้องกันการเดารหัส', 'รหัสผ่านผิด 5 ครั้ง ระงับ 60 วินาที · OTP ผิด 3 ครั้ง ระงับ 30 วินาที') + kv('จดจำอุปกรณ์', '30 วัน (ผู้ใช้เลือกเอง)') + '</div><p class="xs muted" style="margin:10px 0 0">ค่าทั้งหมดเป็นค่าจำลอง ในระบบจริงตั้งได้ตามนโยบายของกรมฯ · การเข้าสู่ระบบทุกครั้งบันทึกใน Audit Log</p><button class="link" style="margin-top:8px" data-a="forgettrust">ล้างอุปกรณ์ที่จดจำไว้บนเครื่องนี้</button></div>' +
       '<div class="card flat"><h3>รีเซ็ตข้อมูล Demo</h3><p class="small muted">ลบคำขอและเคสทั้งหมดที่สร้างระหว่าง Demo แล้วกลับไปใช้ข้อมูลตั้งต้น</p><button class="btn danger" data-a="reset">' + (A.resetArm ? 'กดอีกครั้งเพื่อยืนยันการรีเซ็ต' : 'รีเซ็ตข้อมูล Demo') + '</button></div></div></div></div>';
   }
 
@@ -596,101 +595,11 @@
   }
 
   // ---------- render ----------
-  // =====================================================================
-  // เข้าสู่ระบบ + ยืนยันตัวตน 2 ชั้น (จำลอง · ใช้บัญชีทดลองเท่านั้น)
-  // =====================================================================
-  const ss = { get(k) { try { return JSON.parse(sessionStorage.getItem('rovers.' + k)); } catch (e) { return null; } }, set(k, v) { try { if (v == null) sessionStorage.removeItem('rovers.' + k); else sessionStorage.setItem('rovers.' + k, JSON.stringify(v)); } catch (e) { /* ignore */ } } };
-  const DEMO_PASS = 'Demo@1234';
-  const ACCOUNTS = [
-    { u: 'chonburi.export', role: 'op', company: 'C1', title: 'ผู้รับมอบอำนาจ', phone: '08x-xxx-4417', mail: 'n****@chonburi-demo.test' },
-    { u: 'samutsakhon.export', role: 'op', company: 'C4', title: 'ผู้รับมอบอำนาจ', phone: '09x-xxx-2280', mail: 'p****@samutsakhon-demo.test' },
-    { u: 'somsri.dft', role: 'off', officer: 'จท. สมศรี', name: 'จท. สมศรี', title: 'เจ้าหน้าที่ตรวจสอบถิ่นกำเนิด', phone: '08x-xxx-1123', mail: 's****@dft-demo.test' },
-    { u: 'wichai.dft', role: 'off', officer: 'จท. วิชัย', name: 'จท. วิชัย', title: 'เจ้าหน้าที่ตรวจสอบถิ่นกำเนิด', phone: '08x-xxx-5561', mail: 'w****@dft-demo.test' },
-    { u: 'exec.dft', role: 'exec', name: 'ผู้บริหาร (Demo)', title: 'ผู้อำนวยการกอง', phone: '08x-xxx-9002', mail: 'd****@dft-demo.test' },
-    { u: 'admin.dft', role: 'admin', name: 'ผู้ดูแลระบบ (Demo)', title: 'ผู้ดูแลระบบ', phone: '', mail: '', totpOnly: true }
-  ];
-  const HOME = { op: 'op/submit', off: 'off/queue', exec: 'exec', admin: 'admin' };
-  const ROLE_TH = { op: 'ผู้ประกอบการ', off: 'เจ้าหน้าที่', exec: 'ผู้บริหาร', admin: 'ผู้ดูแลระบบ' };
-  const accName = (a) => a.name || (company(a.company).short + ' · ' + a.title);
-  const METHODS = { sms: 'SMS', email: 'อีเมล', totp: 'แอปยืนยันตัวตน' };
-  S.auth = ss.get('auth');
-  const totpOf = (u, t) => { let h = 2166136261; const s = u + ':' + Math.floor((t || Date.now()) / 30000); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return String(h % 1000000).padStart(6, '0'); };
-  const rnd6 = () => String(Math.floor(Math.random() * 1000000)).padStart(6, '0');
-  const refOf = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
-  const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  const trusted = (u) => { const t = Number(ls.get('trust.' + u, 0)); return t > Date.now(); };
-  function newLg() { return { step: 1, u: '', p: '', err: '', fails: 0, lockUntil: 0, method: 'sms', code: '', ref: '', sentAt: 0, expires: 0, tries: 0, remember: false, otpLock: 0 }; }
-  function authLog(user, event, detail) { api.rpc('authLog', { user, event, detail }).catch(() => {}); }
-  function viewLogin() {
-    const L = U.lg = U.lg || newLg();
-    const acc = ACCOUNTS.find((a) => a.u === L.u);
-    const now = Date.now();
-    const shell = (inner, side) => '<div class="login"><div class="lg-card"><div class="brand" style="margin-bottom:6px"><span class="logo">R</span>ROVERs PLUS <span style="color:var(--blue)">AI</span><span class="pill t-gray" style="margin-left:4px">Demo</span></div><div class="lg-steps">' + ['ชื่อผู้ใช้และรหัสผ่าน', 'เลือกวิธียืนยัน', 'กรอกรหัส OTP'].map((t, i) => '<span class="' + (L.step === i + 1 ? 'on' : L.step > i + 1 ? 'done' : '') + '">' + (L.step > i + 1 ? '✓' : i + 1) + ' ' + t + '</span>').join('') + '</div>' + inner + '<p class="xs muted" style="margin:18px 0 0;text-align:center">ระบบสาธิตเพื่อประกอบการนำเสนอ ใช้บัญชีทดลองเท่านั้น ห้ามใส่รหัสผ่านจริง<br>ไม่มีการส่ง SMS หรืออีเมลจริง รหัส OTP แสดงในกล่องจำลอง</p></div>' + (side || '') + '</div>';
-    if (L.step === 1) {
-      const locked = L.lockUntil > now;
-      return shell('<h1 style="font-size:26px;margin:14px 0 4px">เข้าสู่ระบบ</h1><p class="small muted" style="margin:0 0 16px">ระบบตรวจสอบถิ่นกำเนิดสินค้า · ยืนยันตัวตน 2 ชั้นทุกบัญชี</p>' +
-        '<label class="f">ชื่อผู้ใช้<input class="inp" id="lg-u" data-m="lg.u" value="' + esc(L.u) + '" autocomplete="off" data-enter="lgpass" spellcheck="false"></label><label class="f" style="margin-top:10px">รหัสผ่าน<input class="inp" id="lg-p" type="password" data-m="lg.p" value="' + esc(L.p) + '" autocomplete="off" data-enter="lgpass"></label>' +
-        (L.err ? '<div class="banner red" style="margin-top:12px">' + esc(L.err) + '</div>' : '') +
-        '<button class="btn solid" style="width:100%;margin-top:16px;justify-content:center" data-a="lgpass"' + (locked ? ' disabled' : '') + '>' + (locked ? 'ลองใหม่ได้ใน <span data-cd="' + L.lockUntil + '">' + mmss(L.lockUntil - now) + '</span>' : 'ถัดไป →') + '</button>',
-        '<div class="lg-side"><h3>บัญชีทดลอง</h3><p class="xs muted" style="margin:2px 0 10px">กดเพื่อกรอกให้ · รหัสผ่านทุกบัญชี <span class="mono">' + DEMO_PASS + '</span></p>' + ACCOUNTS.map((a) => '<button class="lg-acc' + (a.u === L.u ? ' sel' : '') + '" data-a="lgfill" data-u="' + a.u + '"><span class="pill ' + ({ op: 't-blue', off: 't-amber', exec: 't-green', admin: 't-gray' }[a.role]) + '">' + ROLE_TH[a.role] + '</span><div style="flex:1;min-width:0;text-align:left"><div style="font-size:14px;font-weight:600">' + esc(accName(a)) + '</div><div class="xs muted mono">' + a.u + (trusted(a.u) ? ' · อุปกรณ์ที่จดจำไว้' : '') + '</div></div></button>').join('') + '</div>');
-    }
-    if (L.step === 2) {
-      const ms = acc.totpOnly ? ['totp'] : ['sms', 'email', 'totp'];
-      if (!ms.includes(L.method)) L.method = ms[0];
-      const sub = { sms: 'ส่งรหัสไปที่ ' + acc.phone, email: 'ส่งรหัสไปที่ ' + acc.mail, totp: 'ดูรหัส 6 หลักจากแอปในโทรศัพท์ (เปลี่ยนทุก 30 วินาที)' };
-      return shell('<h1 style="font-size:24px;margin:14px 0 4px">ยืนยันตัวตนชั้นที่ 2</h1><p class="small muted" style="margin:0 0 16px">สวัสดี ' + esc(accName(acc)) + ' เลือกวิธีรับรหัสยืนยัน</p>' +
-        (acc.totpOnly ? '<div class="banner blue" style="margin-bottom:12px">นโยบาย: บัญชีผู้ดูแลระบบต้องใช้แอปยืนยันตัวตนเท่านั้น</div>' : '') +
-        '<div style="display:flex;flex-direction:column;gap:8px">' + ms.map((m) => '<label class="lg-opt' + (L.method === m ? ' sel' : '') + '"><input type="radio" name="lgm" data-m="lg.method" value="' + m + '"' + (L.method === m ? ' checked' : '') + '><div><b>' + METHODS[m] + '</b><div class="xs muted">' + esc(sub[m]) + '</div></div></label>').join('') + '</div>' +
-        '<div class="footer" style="margin-top:16px"><button class="link" data-a="lgback">← เปลี่ยนบัญชี</button><button class="btn solid" data-a="lgsend">' + (L.method === 'totp' ? 'ถัดไป →' : 'ส่งรหัส OTP →') + '</button></div>');
-    }
-    const totp = L.method === 'totp';
-    const expired = !totp && L.expires <= now;
-    const otpLocked = L.otpLock > now;
-    const canResend = !totp && now - L.sentAt >= 60000;
-    const box = '<div class="otp" role="group" aria-label="รหัส OTP 6 หลัก">' + [0, 1, 2, 3, 4, 5].map((i) => '<input class="otp-i" inputmode="numeric" maxlength="1" data-otp="' + i + '" aria-label="หลักที่ ' + (i + 1) + '"' + (otpLocked || expired ? ' disabled' : '') + '>').join('') + '</div>';
-    const sim = totp
-      ? '<div class="lg-phone"><div class="xs" style="opacity:.7">แอปยืนยันตัวตน (จำลอง)</div><div style="font-weight:600;margin-top:4px">ROVERs PLUS · ' + esc(acc.u) + '</div><div class="mono lg-code" data-totp="' + esc(acc.u) + '">' + totpOf(acc.u).replace(/(\d{3})/, '$1 ') + '</div><div class="lg-bar"><i data-tbar style="width:' + (100 - ((now / 300) % 100)) + '%"></i></div></div>'
-      : '<div class="lg-phone"><div class="xs" style="opacity:.7">' + (L.method === 'sms' ? 'ข้อความ SMS จำลอง · ' + esc(acc.phone) : 'อีเมลจำลอง · ' + esc(acc.mail)) + '</div><div style="margin-top:8px;line-height:1.6"><b>ROVERs-DEMO:</b> รหัส OTP ของคุณคือ <b class="mono" style="font-size:17px">' + L.code + '</b> (Ref: ' + L.ref + ') ใช้ได้ภายใน 5 นาที ห้ามบอกรหัสนี้แก่ผู้อื่น</div></div>';
-    return shell('<h1 style="font-size:24px;margin:14px 0 4px">กรอกรหัสยืนยัน</h1><p class="small muted" style="margin:0 0 16px">' + (totp ? 'กรอกรหัส 6 หลักที่แสดงในแอปยืนยันตัวตน' : 'ส่งรหัสทาง ' + METHODS[L.method] + ' แล้ว · <b>Ref: ' + L.ref + '</b> · ' + (expired ? '<span style="color:var(--r-fg)">รหัสหมดอายุแล้ว</span>' : 'หมดอายุใน <span data-cd="' + L.expires + '">' + mmss(L.expires - now) + '</span>')) + '</p>' + box +
-      (L.err ? '<div class="banner red" style="margin-top:12px">' + esc(L.err) + (otpLocked ? ' · ลองใหม่ได้ใน <span data-cd="' + L.otpLock + '">' + mmss(L.otpLock - now) + '</span>' : '') + '</div>' : '') +
-      '<label class="chk small" style="margin-top:14px"><input type="checkbox" data-m="lg.remember"' + (L.remember ? ' checked' : '') + '>จดจำอุปกรณ์นี้ 30 วัน (ไม่ต้องกรอก OTP บนเครื่องนี้)</label>' +
-      '<button class="btn solid" style="width:100%;margin-top:14px;justify-content:center" data-a="lgverify"' + (otpLocked || expired ? ' disabled' : '') + '>ยืนยันและเข้าสู่ระบบ</button>' +
-      '<div class="footer" style="margin-top:12px"><button class="link" data-a="lgmethod">← เปลี่ยนวิธียืนยัน</button>' + (totp ? '' : '<button class="link" data-a="lgresend"' + (canResend ? '' : ' disabled') + '>ส่งรหัสอีกครั้ง' + (canResend ? '' : ' (<span data-cd="' + (L.sentAt + 60000) + '">' + mmss(L.sentAt + 60000 - now) + '</span>)') + '</button>') + '</div>', '<div class="lg-side">' + sim + '<p class="xs muted" style="margin:10px 2px 0">กล่องนี้จำลองสิ่งที่ผู้ใช้เห็นบนโทรศัพท์ ในระบบจริงรหัสจะส่งผ่าน SMS Gateway / อีเมล / แอปยืนยันตัวตน และไม่แสดงบนหน้าจอนี้</p></div>');
-  }
-  function finishLogin(acc, method) {
-    S.auth = { u: acc.u, name: accName(acc), role: acc.role, method, at: Date.now() };
-    ss.set('auth', S.auth);
-    if (acc.company) { S.company = acc.company; ls.set('company', acc.company); }
-    if (acc.officer) { S.officer = acc.officer; ls.set('officer', acc.officer); }
-    authLog(accName(acc), 'เข้าสู่ระบบ (' + (method === 'trusted' ? 'อุปกรณ์ที่จดจำไว้' : '2FA · ' + METHODS[method]) + ')', acc.u);
-    U.lg = null; U.sub = null; S.lastRoute = '';
-    go(HOME[acc.role]); render();
-  }
-  function otpValue() { return Array.from(document.querySelectorAll('.otp-i')).map((x) => x.value).join(''); }
-  document.addEventListener('input', (e) => {
-    const el = e.target; if (!el.dataset || el.dataset.otp == null) return;
-    const v = el.value.replace(/\D/g, '');
-    if (v.length > 1) { const all = document.querySelectorAll('.otp-i'); v.slice(0, 6).split('').forEach((d, i) => { if (all[i]) all[i].value = d; }); (all[Math.min(v.length, 6) - 1] || el).focus(); }
-    else { el.value = v; if (v) { const n = document.querySelector('[data-otp="' + (Number(el.dataset.otp) + 1) + '"]'); if (n) n.focus(); } }
-    if (otpValue().length === 6) A.lgverify();
-  });
-  document.addEventListener('keydown', (e) => { const el = e.target; if (!el.dataset || el.dataset.otp == null) return; if (e.key === 'Backspace' && !el.value) { const p = document.querySelector('[data-otp="' + (Number(el.dataset.otp) - 1) + '"]'); if (p) { p.value = ''; p.focus(); e.preventDefault(); } } if (e.key === 'Enter') A.lgverify(); });
-  document.addEventListener('paste', (e) => { const el = e.target; if (!el.dataset || el.dataset.otp == null) return; const t = (e.clipboardData && e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (!t) return; e.preventDefault(); const all = document.querySelectorAll('.otp-i'); t.split('').forEach((d, i) => { if (all[i]) all[i].value = d; }); if (t.length === 6) A.lgverify(); });
-  setInterval(() => {
-    if (S.auth || !U.lg) return;
-    const now = Date.now(); let rerender = false;
-    document.querySelectorAll('[data-cd]').forEach((n) => { const left = Number(n.dataset.cd) - now; if (left <= 0) rerender = true; else n.textContent = mmss(left); });
-    document.querySelectorAll('[data-totp]').forEach((n) => { n.textContent = totpOf(n.dataset.totp).replace(/(\d{3})/, '$1 '); });
-    document.querySelectorAll('[data-tbar]').forEach((n) => { n.style.width = (100 - ((now / 300) % 100)) + '%'; });
-    if (rerender) { const vals = otpValue(); render(); const all = document.querySelectorAll('.otp-i'); vals.split('').forEach((d, i) => { if (all[i]) all[i].value = d; }); }
-  }, 1000);
-
   function render() {
     const root = $('#app');
     if (S.needLogin) { root.innerHTML = '<div class="main" style="max-width:420px;margin:12vh auto"><div class="card"><div class="brand" style="margin-bottom:14px"><span class="logo">R</span>ROVERs PLUS AI Demo</div><label class="f">รหัสเข้าใช้งาน Demo<input class="inp" type="password" id="pass" data-enter="login" autocomplete="current-password"></label><div style="margin-top:12px;text-align:right"><button class="btn pri" data-a="login">เข้าสู่ระบบ</button></div></div></div>'; return; }
     if (!S.st) { root.innerHTML = '<div class="boot">' + (S.loadErr ? 'โหลดข้อมูลไม่สำเร็จ: ' + esc(S.loadErr) + ' <button class="btn sm" data-a="retry">ลองใหม่</button>' : 'กำลังโหลด…') + '</div>'; return; }
     if (S.st.empty) { root.innerHTML = '<div class="main" style="max-width:560px;margin:12vh auto"><div class="card"><h2>ยังไม่มีข้อมูล Demo</h2><p class="small" style="color:var(--sub)">กดปุ่มด้านล่างเพื่อสร้างข้อมูลจำลองชุดตั้งต้น (บริษัท คำขอ และเคสตรวจสอบย้อนหลังที่เป็นข้อมูลสมมติทั้งหมด)</p><button class="btn pri" data-a="seed">สร้างข้อมูล Demo</button></div></div>'; return; }
-    if (!S.auth) { const otpKeep = document.querySelector('.otp-i') ? otpValue() : ''; const act0 = document.activeElement; const km = act0 && act0.dataset && act0.dataset.m; root.innerHTML = viewLogin() + (S.toast ? '<div class="toast' + (S.toast.err ? ' err' : '') + '" role="status">' + esc(S.toast.msg) + '</div>' : ''); if (otpKeep) { const all = document.querySelectorAll('.otp-i'); otpKeep.split('').forEach((d, i) => { if (all[i] && !all[i].disabled) all[i].value = d; }); } if (km) { const el = document.querySelector('[data-m="' + km + '"]'); if (el && el.type !== 'radio') el.focus(); } else { const f = document.querySelector('.otp-i:not([disabled])') || (!U.lg.u ? document.getElementById('lg-u') : null); if (f) f.focus(); } S.lastRoute = 'login'; return; }
     const r = route(); const key = r.join('/');
     const act = document.activeElement; let keep = null;
     if (act && act.dataset && act.dataset.m) keep = { m: act.dataset.m, s: act.selectionStart, e: act.selectionEnd };
@@ -862,37 +771,6 @@
     async pvnotify(el) { const P = U.pvo[el.dataset.id]; const r = await call('pvNotify', { id: el.dataset.id, letter: edOut(P.L.notice), officer: S.officer }, 'ออกหนังสือที่ ส่งถึงผู้ประกอบการแล้ว'); P.step = 2; delete P.L.notice; render(); if (r && r.no) toast('ส่งหนังสือที่ ' + r.no + ' ถึงผู้ประกอบการแล้ว'); },
     async pvdecide(el) { const P = U.pvo[el.dataset.id]; await call('pvDecide', { id: el.dataset.id, decision: P.pick, measure: P.measure, reason: P.reason, letter: P.pick === 'more' && P.L.more ? edOut(P.L.more) : null, officer: S.officer }, P.pick === 'more' ? 'ส่งหนังสือขอเอกสารเพิ่มแล้ว' : 'บันทึกผลแล้ว'); P.step = P.pick === 'more' ? 2 : 6; P.pick = null; P.reason = ''; delete P.L.more; render(); },
     async pvreply(el) { const p = S.st.pv.find((x) => x.id === el.dataset.id); const P = U.pvo[p.id]; const kinds = p.source !== 'dft' ? ['reply', 'result'] : ['result']; await call('pvReply', { id: p.id, letters: kinds.map((k) => edOut(P.L[k])), officer: S.officer }, 'ออกหนังสือและปิดเคสแล้ว'); P.L = {}; },
-    lgfill: (el) => { const L = U.lg; L.u = el.dataset.u; L.p = DEMO_PASS; L.err = ''; render(); },
-    lgpass: () => {
-      const L = U.lg; if (L.lockUntil > Date.now()) return;
-      const acc = ACCOUNTS.find((a) => a.u === String(L.u).trim().toLowerCase());
-      const ok = acc && L.p === DEMO_PASS;
-      L.p = '';
-      if (!ok) { L.fails++; L.err = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' + (L.fails >= 5 ? ' · ผิดครบ 5 ครั้ง ระงับ 60 วินาที' : ' (เหลือ ' + (5 - L.fails) + ' ครั้ง)'); if (L.fails >= 5) { L.lockUntil = Date.now() + 60000; L.fails = 0; authLog(String(L.u || '-'), 'เข้าสู่ระบบไม่สำเร็จ 5 ครั้ง · ระงับชั่วคราว', ''); } render(); return; }
-      L.u = acc.u; L.err = ''; L.fails = 0;
-      if (trusted(acc.u)) { toast('อุปกรณ์นี้ได้รับการจดจำ · ข้ามขั้น OTP'); finishLogin(acc, 'trusted'); return; }
-      L.step = 2; render();
-    },
-    lgback: () => { U.lg = Object.assign(newLg(), { u: U.lg.u }); render(); },
-    lgmethod: () => { Object.assign(U.lg, { step: 2, err: '', tries: 0, otpLock: 0 }); render(); },
-    lgsend: () => { const L = U.lg; Object.assign(L, { step: 3, err: '', tries: 0, otpLock: 0, sentAt: Date.now(), ref: refOf() }); if (L.method !== 'totp') { L.code = rnd6(); L.expires = Date.now() + 300000; } render(); },
-    lgresend: () => { const L = U.lg; Object.assign(L, { err: '', tries: 0, otpLock: 0, sentAt: Date.now(), ref: refOf(), code: rnd6(), expires: Date.now() + 300000 }); toast('ส่งรหัสใหม่แล้ว · รหัสเดิมใช้ไม่ได้'); },
-    lgverify: () => {
-      const L = U.lg; if (!L || L.step !== 3 || L.otpLock > Date.now()) return;
-      const acc = ACCOUNTS.find((a) => a.u === L.u); const v = otpValue();
-      if (v.length < 6) { L.err = 'กรอกรหัสให้ครบ 6 หลัก'; render(); return; }
-      const ok = L.method === 'totp' ? (v === totpOf(acc.u) || v === totpOf(acc.u, Date.now() - 30000)) : (v === L.code && L.expires > Date.now());
-      if (!ok) {
-        L.tries++;
-        if (L.tries >= 3) { L.otpLock = Date.now() + 30000; L.tries = 0; if (L.method !== 'totp') { L.code = ''; L.expires = 0; } L.err = 'กรอกรหัสผิด 3 ครั้ง ระงับ 30 วินาที' + (L.method !== 'totp' ? ' แล้วขอรหัสใหม่' : ''); authLog(accName(acc), 'ยืนยัน OTP ผิด 3 ครั้ง · ระงับชั่วคราว', acc.u); }
-        else L.err = 'รหัสไม่ถูกต้อง (เหลือ ' + (3 - L.tries) + ' ครั้ง)';
-        render(); return;
-      }
-      if (L.remember) ls.set('trust.' + acc.u, String(Date.now() + 30 * C.DAY));
-      finishLogin(acc, L.method);
-    },
-    logout: () => { if (S.auth) authLog(S.auth.name, 'ออกจากระบบ', S.auth.u); S.auth = null; ss.set('auth', null); U.lg = null; S.notifOpen = false; render(); },
-    forgettrust: () => { ACCOUNTS.forEach((a) => ls.set('trust.' + a.u, '0')); toast('ล้างอุปกรณ์ที่จดจำไว้แล้ว'); },
     // exec
     eq: (el) => { U.eq = el.dataset.v; U.eans = ''; render(); },
     async eask() {
